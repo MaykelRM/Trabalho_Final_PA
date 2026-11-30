@@ -12,4 +12,5 @@ export const Main = styled.main`
     max-width: 1200px;
     margin: 0 auto;
     padding: 24px 32px;
+    font-family: var(--sans);
 `

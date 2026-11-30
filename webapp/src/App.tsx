@@ -1,10 +1,10 @@
 import { Routes, Route } from "react-router";
 import Layout from "./components/layout";
-import HomePage from "./pages/HomePage";
-import DatasetsPage from "./pages/DatasetsPage"
-import NewDatasetPage from "./pages/NewDatasetPage";
-import NewSamplesPage from "./pages/NewSamplesPage";
-import NotFoundPage from "./pages/NotFoundPage";
+import HomePage from "./pages/HomePage/HomePage";
+import DatasetsPage from "./pages/DatasetsPage/DatasetsPage"
+import NewDatasetPage from "./pages/NewDatasetPage/NewDatasetPage";
+import NewSamplesPage from "./pages/NewSamplesPage/NewSamplesPage";
+import NotFoundPage from "./pages/NotFoundPage/NotFoundPage";
 
 function App() {
 
