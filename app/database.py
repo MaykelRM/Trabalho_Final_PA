@@ -50,6 +50,26 @@ cursor.execute("""
     )
 """)
 
+cursor.execute("""
+    CREATE TABLE IF NOT EXISTS dataset_file (
+        dataset_id_FK TEXT NOT NULL,
+        file_id_FK TEXT NOT NULL,
+        action_label TEXT NOT NULL,
+        is_primary INTEGER NOT NULL DEFAULT 1,
+        create_at TEXT NOT NULL,
+
+        PRIMARY KEY(dataset_id_FK, file_id_FK),
+
+        FOREIGN KEY (dataset_id_FK)
+            REFERENCES datasets(id)
+            ON DELETE CASCADE,
+
+        FOREIGN KEY (file_id_FK)
+            REFERENCES files(id_file)
+            ON DELETE CASCADE
+    )
+""")
+
 conexao.commit()
 
 id_dataset = str(uuid.uuid4())

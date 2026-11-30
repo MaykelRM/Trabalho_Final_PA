@@ -6,6 +6,7 @@ from datetime import datetime
 from pathlib import Path
 from fastapi import APIRouter, HTTPException, status
 from app.schemas.datasets import DatasetCreate, DatasetResponse
+from uuid import UUID
 
 
 router = APIRouter(
@@ -13,7 +14,6 @@ router = APIRouter(
     tags=["Datasets"]
 )
 
-# Caminho do banco de dados
 CAMINHO_BANCO = Path(__file__).resolve().parents[2] / "acervo.db"
 
 
@@ -24,16 +24,13 @@ CAMINHO_BANCO = Path(__file__).resolve().parents[2] / "acervo.db"
 )
 def criar_dataset(dataset: DatasetCreate):
 
-    # Abrindo conexão com o banco
     conexao = sqlite3.connect(CAMINHO_BANCO)
     conexao.row_factory = sqlite3.Row
 
     try:
-        # Gerando ID e datas
         id_dataset = str(uuid.uuid4())
         data_atual = datetime.now().isoformat()
 
-        # Executando INSERT
         conexao.execute("""
             INSERT INTO datasets (
                 id,
@@ -84,6 +81,60 @@ def criar_dataset(dataset: DatasetCreate):
             status_code=409,
             detail=f"Não foi possível cadastrar o dataset: {erro}"
         )
+
+    finally:
+        conexao.close()
+
+@router.get(
+    "/{dataset_id}",
+    response_model=DatasetResponse
+)
+def buscar_dataset(dataset_id: UUID):
+
+    conexao = sqlite3.connect(CAMINHO_BANCO)
+    conexao.row_factory = sqlite3.Row
+
+    try:
+        cursor = conexao.execute("""
+            SELECT *
+            FROM datasets
+            WHERE id = ?
+        """, (str(dataset_id),))
+
+        dataset = cursor.fetchone()
+
+        if dataset is None:
+            raise HTTPException(
+                status_code=404,
+                detail="Dataset não encontrado"
+            )
+
+        resposta = dict(dataset)
+        resposta["has_videos"] = bool(resposta["has_videos"])
+        resposta["has_images"] = bool(resposta["has_images"])
+
+        return resposta
+
+    finally:
+        conexao.close()
+
+        
+@router.get("/", response_model=list[DatasetResponse])
+def listar_datasets():
+
+    conexao = sqlite3.connect(CAMINHO_BANCO)
+    conexao.row_factory = sqlite3.Row
+    cursor = conexao.cursor()
+
+    try:
+        cursor.execute("""
+            SELECT *
+            FROM datasets
+        """)
+
+        datasets = cursor.fetchall()
+
+        return [dict(dataset) for dataset in datasets]
 
     finally:
         conexao.close()
