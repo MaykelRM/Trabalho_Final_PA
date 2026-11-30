@@ -26,7 +26,7 @@ export const TitleArea = styled.div`
     }
 `
 
-export const Card = styled.div`
+export const Card = styled.form`
     display: flex;
     flex-direction: column;
     padding: 32px;
