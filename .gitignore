@@ -1,6 +1,7 @@
 # Ambiente virtual
 acervoVenv/
 .venv/
+venv/
 
 # Cache do Python
 __pycache__/
