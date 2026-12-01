@@ -1,4 +1,5 @@
 import { useState, type SubmitEvent } from "react";
+import { useNavigate } from "react-router";
 import { SelectField } from "../../components/form/SelectField";
 import { TextArea } from "../../components/form/TextArea";
 import { TextField } from "../../components/form/TextField";
@@ -7,7 +8,6 @@ import { useToast } from "../../hooks/useToast";
 import { createDataset } from "../../services/datasetService";
 import { LICENCAS } from "../../data/dataset";
 import * as S from "./styles";
-import { useNavigate } from "react-router";
 
 export default function NewDatasetPage() {
   const toast = useToast();
@@ -60,7 +60,7 @@ export default function NewDatasetPage() {
 
   function handleCancel() {
     clearForm();
-    navigate("/datasets");
+    navigate(-1);
   }
 
   return (
