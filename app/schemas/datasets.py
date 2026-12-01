@@ -29,3 +29,10 @@ class DatasetResponse(BaseModel):
     has_images: bool
     created_at: datetime
     updated_at: datetime
+
+
+class ListaDatasetsResponse(BaseModel):
+    total: int
+    total_videos: int
+    total_img: int
+    datasets: list[DatasetResponse]

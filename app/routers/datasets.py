@@ -5,8 +5,10 @@ import uuid
 from datetime import datetime
 from pathlib import Path
 from fastapi import APIRouter, HTTPException, status
-from app.schemas.datasets import DatasetCreate, DatasetResponse
+from app.schemas.datasets import DatasetCreate, DatasetResponse, ListaDatasetsResponse
 from uuid import UUID
+
+
 
 
 router = APIRouter(
@@ -56,10 +58,8 @@ def criar_dataset(dataset: DatasetCreate):
             data_atual
         ))
 
-        # Salvando alterações
         conexao.commit()
 
-        # Buscando o registro inserido
         conexao.row_factory = sqlite3.Row
         cursor = conexao.execute(
             "SELECT * FROM datasets WHERE id = ?",
@@ -68,7 +68,6 @@ def criar_dataset(dataset: DatasetCreate):
 
         resultado = cursor.fetchone()
 
-        # Convertendo os valores booleanos para bool
         resposta = dict(resultado)
         resposta["has_videos"] = bool(resposta["has_videos"])
         resposta["has_images"] = bool(resposta["has_images"])
@@ -119,7 +118,7 @@ def buscar_dataset(dataset_id: UUID):
         conexao.close()
 
         
-@router.get("/", response_model=list[DatasetResponse])
+@router.get("/", response_model=ListaDatasetsResponse)
 def listar_datasets():
 
     conexao = sqlite3.connect(CAMINHO_BANCO)
@@ -134,7 +133,29 @@ def listar_datasets():
 
         datasets = cursor.fetchall()
 
-        return [dict(dataset) for dataset in datasets]
+        cursor.execute("""
+            SELECT 
+                COUNT(*) AS total,
+                    COALESCE(SUM(has_videos), 0) AS total_videos,
+                    COALESCE(SUM(has_images), 0) AS total_imagens
+                FROM datasets
+            """)
+
+        total = dict(cursor.fetchone())
+        listaTotalVideoImg = []
+
+        for dataset in datasets:
+            resposta = dict(dataset)
+            resposta["has_videos"] = bool(resposta["has_videos"])
+            resposta["has_images"] = bool(resposta["has_images"])
+            listaTotalVideoImg.append(resposta)
+
+        return {
+            "total": total["total"],
+            "total_videos": total["total_videos"],
+            "total_img": total["total_imagens"],
+            "datasets": listaTotalVideoImg
+        }
 
     finally:
         conexao.close()
