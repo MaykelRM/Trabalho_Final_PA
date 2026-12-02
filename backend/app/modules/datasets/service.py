@@ -42,15 +42,17 @@ def criar_dataset_service(dataset: DatasetCreate, db: Session) -> DatasetDetailR
         )
 
 
-def listar_datasets_service(db: Session) -> dict:
+def listar_datasets_service(db: Session, page: int = 1, limit: int =10) -> dict:
     """
     Retorna o panorama geral de todos os datasets cadastrados, incluindo
     contadores globais (total de datasets, amostras, classes, vídeos e imagens)
     e o resumo individual de cada dataset.
     """
-    datasets = db.query(DatasetModel).order_by(DatasetModel.created_at.desc()).all()
+    offset = (page - 1)*limit
+    datasets = db.query(DatasetModel).order_by(DatasetModel.created_at.desc()).offset(offset).limit(limit).all()
 
-    total_datasets = len(datasets)
+    total_datasets = db.query(func.count(DatasetModel.id)).scalar() or 0
+    total_pages = (total_datasets + limit - 1) // limit
     total_samples_geral = db.query(func.count(DatasetFileModel.file_id_FK)).scalar() or 0
     total_classes_geral = (
         db.query(func.count(func.distinct(DatasetFileModel.action_label))).scalar() or 0
@@ -96,12 +98,16 @@ def listar_datasets_service(db: Session) -> dict:
         item.total_classes = classes_ds
         lista_formatada.append(item)
 
+
     return {
         "total_datasets": total_datasets,
         "total_samples": total_samples_geral,
         "total_classes": total_classes_geral,
         "total_videos": total_videos_geral,
         "total_images": total_images_geral,
+        "pagina": page,
+        "limite": limit,
+        "total_paginas": total_pages,
         "datasets": lista_formatada,
     }
 
