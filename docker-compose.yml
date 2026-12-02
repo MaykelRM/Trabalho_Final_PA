@@ -1,0 +1,19 @@
+services:
+  backend:
+    build: ./backend
+    container_name: acervo-backend
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend/uploads:/code/uploads
+      - ./backend/acervo.db:/code/acervo.db
+
+  frontend:
+    build: ./webapp
+    container_name: acervo-frontend
+    restart: unless-stopped
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
