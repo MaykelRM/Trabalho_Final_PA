@@ -1,0 +1,69 @@
+from uuid import UUID
+from fastapi import HTTPException
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+from app.shared.models import FileModel
+from .constants import FILE_NOT_FOUND
+from .schemas import FileCreate
+
+
+def adicionar_file_service(file: FileCreate, db: Session) -> FileModel:
+    """
+    Registra manualmente os metadados de um arquivo físico (vídeo ou imagem)
+    na tabela `files`.
+    """
+    novo_arquivo = FileModel(
+        file_name=file.file_name,
+        file_path=file.file_path,
+        file_type=file.file_type.value,
+        file_format=file.file_format,
+        file_resolution=file.file_resolution,
+    )
+
+    try:
+        db.add(novo_arquivo)
+        db.commit()
+        db.refresh(novo_arquivo)
+        return novo_arquivo
+    except IntegrityError as erro:
+        db.rollback()
+        raise HTTPException(status_code=409, detail=f"Erro ao cadastrar arquivo: {erro}")
+
+
+def listar_files_service(db: Session) -> list[FileModel]:
+    """Retorna todos os arquivos cadastrados no acervo."""
+    return db.query(FileModel).all()
+
+
+def buscar_file_service(file_id: UUID, db: Session) -> FileModel:
+    """Busca um arquivo específico pelo seu UUID ou lança erro 404."""
+    arquivo = db.query(FileModel).filter(FileModel.id_file == str(file_id)).first()
+    if not arquivo:
+        raise HTTPException(status_code=404, detail=FILE_NOT_FOUND)
+    return arquivo
+
+
+def atualizar_file_service(file_id: UUID, dados: FileCreate, db: Session) -> FileModel:
+    """Atualiza os metadados de um arquivo existente via PUT."""
+    arquivo = buscar_file_service(file_id, db)
+
+    arquivo.file_name = dados.file_name
+    arquivo.file_path = dados.file_path
+    arquivo.file_type = dados.file_type.value
+    arquivo.file_format = dados.file_format
+    arquivo.file_resolution = dados.file_resolution
+
+    try:
+        db.commit()
+        db.refresh(arquivo)
+        return arquivo
+    except IntegrityError as erro:
+        db.rollback()
+        raise HTTPException(status_code=409, detail=f"Erro ao atualizar arquivo: {erro}")
+
+
+def deletar_file_service(file_id: UUID, db: Session) -> None:
+    """Remove o registro do arquivo no banco de dados."""
+    arquivo = buscar_file_service(file_id, db)
+    db.delete(arquivo)
+    db.commit()

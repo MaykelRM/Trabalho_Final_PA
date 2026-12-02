@@ -1,0 +1,40 @@
+from uuid import UUID
+from fastapi import APIRouter, Depends, status
+from sqlalchemy.orm import Session
+from app.database import get_db
+from .schemas import FileCreate, FileResponse
+from .service import (
+    adicionar_file_service,
+    atualizar_file_service,
+    buscar_file_service,
+    deletar_file_service,
+    listar_files_service,
+)
+
+router = APIRouter(prefix="/files", tags=["Files"])
+
+
+@router.post("/", response_model=FileResponse, status_code=status.HTTP_201_CREATED)
+def adicionar_file(file: FileCreate, db: Session = Depends(get_db)):
+    return adicionar_file_service(file, db)
+
+
+@router.get("/", response_model=list[FileResponse])
+def listar_files(db: Session = Depends(get_db)):
+    return listar_files_service(db)
+
+
+@router.get("/{file_id}", response_model=FileResponse)
+def buscar_file(file_id: UUID, db: Session = Depends(get_db)):
+    return buscar_file_service(file_id, db)
+
+
+@router.put("/{file_id}", response_model=FileResponse)
+def atualizar_file(file_id: UUID, dados: FileCreate, db: Session = Depends(get_db)):
+    return atualizar_file_service(file_id, dados, db)
+
+
+@router.delete("/{file_id}", status_code=status.HTTP_204_NO_CONTENT)
+def deletar_file(file_id: UUID, db: Session = Depends(get_db)):
+    deletar_file_service(file_id, db)
+    return None
