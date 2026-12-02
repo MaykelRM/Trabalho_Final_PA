@@ -1,6 +1,8 @@
 export const LICENCAS = [
   { value: "ACADEMIC", label: "Uso Acadêmico / Pesquisa" },
   { value: "MIT", label: "MIT License" },
-  { value: "CC-BY-4.0", label: "CC BY 4.0 (Atribuição)" },
-  { value: "CC0-1.0", label: "CC0 1.0 (Domínio Público)" },
+  { value: "CC-BY", label: "CC BY (Atribuição)" },
+  { value: "CC-BY-NC", label: "CC BY-NC (Não Comercial)" },
+  { value: "PROPRIETARY", label: "Proprietária" },
+  { value: "UNKNOWN", label: "Desconhecida" },
 ];

@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import * as S from "./styles";
 
 export type TagOption = {
@@ -10,8 +11,6 @@ type Props = {
   options: TagOption[];
   selectedIds: string[];
   placeholder?: string;
-  addMoreLabel?: string;
-  disabled?: boolean;
   onAdd: (id: string) => void;
   onRemove: (id: string) => void;
 };
@@ -21,50 +20,69 @@ export function TagSelect({
   options,
   selectedIds,
   placeholder = "Selecionar...",
-  addMoreLabel = "+ Adicionar",
-  disabled = false,
   onAdd,
   onRemove,
 }: Props) {
-  const unselectedOptions = options.filter((opt) => !selectedIds.includes(opt.id));
-  const selectedOptions = options.filter((opt) => selectedIds.includes(opt.id));
+  const [isOpen, setIsOpen] = useState(false);
+  const wrapperRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (wrapperRef.current && !wrapperRef.current.contains(event.target as Node)) {
+        setIsOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const selectedTags = options.filter((opt) => selectedIds.includes(opt.id));
+  const availableOptions = options.filter((opt) => !selectedIds.includes(opt.id));
 
   return (
-    <S.Label>
+    <S.Wrapper ref={wrapperRef}>
       <span>{label}</span>
-      <S.Box>
-        {selectedOptions.map((item) => (
-          <S.Tag key={item.id}>
-            {item.label}
-            {!disabled && (
-              <button
-                type="button"
-                aria-label={`Remover ${item.label}`}
-                onClick={() => onRemove(item.id)}
-              >
+
+      <S.Box data-open={isOpen} onClick={() => setIsOpen((prev) => !prev)}>
+        <S.TagsArea>
+          {selectedTags.length === 0 && <S.Placeholder>{placeholder}</S.Placeholder>}
+
+          {selectedTags.map((tag) => (
+            <S.Tag key={tag.id} onClick={(e) => e.stopPropagation()}>
+              {tag.label}
+              <button type="button" onClick={() => onRemove(tag.id)}>
                 ×
               </button>
-            )}
-          </S.Tag>
-        ))}
-
-        <select
-          value=""
-          disabled={disabled || unselectedOptions.length === 0}
-          onChange={(e) => {
-            if (e.target.value) onAdd(e.target.value);
-          }}
-        >
-          <option value="">
-            {selectedOptions.length === 0 ? placeholder : addMoreLabel}
-          </option>
-          {unselectedOptions.map((item) => (
-            <option key={item.id} value={item.id}>
-              {item.label}
-            </option>
+            </S.Tag>
           ))}
-        </select>
+        </S.TagsArea>
+
+        <S.Chevron $isOpen={isOpen}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </S.Chevron>
       </S.Box>
-    </S.Label>
+
+      {isOpen && (
+        <S.DropdownList>
+          {availableOptions.length === 0 ? (
+            <li className="empty">Nenhuma opção disponível</li>
+          ) : (
+            availableOptions.map((opt) => (
+              <li
+                key={opt.id}
+                onClick={() => {
+                  onAdd(opt.id);
+                  setIsOpen(false);
+                }}
+              >
+                {opt.label}
+              </li>
+            ))
+          )}
+        </S.DropdownList>
+      )}
+    </S.Wrapper>
   );
 }

@@ -1,4 +1,8 @@
-// Item da lista na rota GET geral (/datasets)
+export type ClassSummary = {
+  name: string;
+  total_samples: number;
+};
+
 export type DatasetSummary = {
   id: string;
   name: string;
@@ -13,7 +17,13 @@ export type DatasetSummary = {
   updated_at: string;
 };
 
-// Resposta completa da rota GET geral (/datasets)
+export type DatasetDetail = Omit<DatasetSummary, "total_classes"> & {
+  total_videos: number;
+  total_images: number;
+  reused_samples: number;
+  classes: ClassSummary[];
+};
+
 export type DatasetsOverviewResponse = {
   total_datasets: number;
   total_samples: number;
@@ -23,18 +33,6 @@ export type DatasetsOverviewResponse = {
   datasets: DatasetSummary[];
 };
 
-// Resposta da rota GET específica (/datasets/{id})
-export type DatasetDetail = DatasetSummary & {
-  total_videos: number;
-  total_images: number;
-  reused_samples: number;
-  classes: {
-    name: string;
-    total_samples: number;
-  }[];
-};
-
-// Payload enviado no formulário (POST /datasets)
 export type DatasetFormData = {
   name: string;
   description: string;
