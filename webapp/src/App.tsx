@@ -1,28 +1,27 @@
 import { Routes, Route } from "react-router";
 import Layout from "./components/layout";
 import HomePage from "./pages/HomePage/HomePage";
-import DatasetsPage from "./pages/DatasetsPage/DatasetsPage"
+import DatasetsPage from "./pages/DatasetsPage/DatasetsPage";
 import NewDatasetPage from "./pages/NewDatasetPage/NewDatasetPage";
 import NewSamplesPage from "./pages/NewSamplesPage/NewSamplesPage";
 import NotFoundPage from "./pages/NotFoundPage/NotFoundPage";
+import EditDatasetPage from "./pages/EditDatasetPage/EditDatasetPage";
+import EditDatasetSamplesPage from "./pages/EditDatasetSamples/EditDatasetSamples";
 
 function App() {
-
   return (
-      <Routes>
-        <Route path="/" element={<Layout />}>
+    <Routes>
+      <Route path="/" element={<Layout />}>
+        <Route index element={<HomePage />} />
 
-          <Route index element={<HomePage />}/>
-
-          <Route path="/datasets" element={<DatasetsPage />}/>
-          <Route path="/cadastrar/dataset" element={<NewDatasetPage />}/>
-          <Route path="/cadastrar/amostras" element={<NewSamplesPage />}/>
-
-          <Route path="*" element={<NotFoundPage />}/>
-
-        </Route>
-      </Routes>
-  )
+        <Route path="/datasets" element={<DatasetsPage />} />
+        <Route path="/cadastrar/dataset" element={<NewDatasetPage />} />
+        <Route path="/editar/dataset" element={<EditDatasetPage />} />
+        <Route path="/editar/dataset/amostras" element={<EditDatasetSamplesPage />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+    </Routes>
+  );
 }
 
-export default App
+export default App;
