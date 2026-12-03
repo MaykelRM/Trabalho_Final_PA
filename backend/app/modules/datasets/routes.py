@@ -1,5 +1,5 @@
 from uuid import UUID
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, status, Query
 from sqlalchemy.orm import Session
 from app.database import get_db
 from .schemas import (
@@ -25,8 +25,8 @@ def criar_dataset(dataset: DatasetCreate, db: Session = Depends(get_db)):
 
 
 @router.get("/", response_model=ListaDatasetsResponse)
-def listar_datasets(db: Session = Depends(get_db)):
-    return listar_datasets_service(db)
+def listar_datasets(db: Session = Depends(get_db), page: int = Query(default=1, ge=1), limit: int = Query(default=8, ge=1, le=100)):
+    return listar_datasets_service(db, page = page, limit = limit)
 
 
 @router.get("/{dataset_id}", response_model=DatasetDetailResponse)

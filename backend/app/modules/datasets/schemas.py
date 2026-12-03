@@ -67,4 +67,7 @@ class ListaDatasetsResponse(BaseModel):
     total_classes: int
     total_videos: int
     total_images: int
+    pagina: int
+    limite: int
+    total_paginas: int
     datasets: list[DatasetSummary]
