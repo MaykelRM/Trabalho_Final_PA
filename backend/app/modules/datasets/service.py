@@ -4,7 +4,7 @@ from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from app.shared.models import DatasetFileModel, DatasetModel, FileModel
-from .constants import DATASET_NOT_FOUND
+from .constants import DATASET_NOT_FOUND, License, DatasetOrder
 from .schemas import (
     ClassSummary,
     DatasetCreate,
@@ -12,6 +12,7 @@ from .schemas import (
     DatasetSummary,
     DatasetUpdate,
 )
+from app.modules.file.constants import file_Type
 
 
 def criar_dataset_service(dataset: DatasetCreate, db: Session) -> DatasetDetailResponse:
@@ -42,16 +43,53 @@ def criar_dataset_service(dataset: DatasetCreate, db: Session) -> DatasetDetailR
         )
 
 
-def listar_datasets_service(db: Session, page: int = 1, limit: int =10) -> dict:
+def listar_datasets_service(db: Session, page: int = 1, limit: int =10, nome: str | None = None, dataset_id: UUID | None = None, license: License | None = None, file_type: str | None = None, order_by: DatasetOrder = DatasetOrder.RECENT) -> dict:
     """
     Retorna o panorama geral de todos os datasets cadastrados, incluindo
     contadores globais (total de datasets, amostras, classes, vídeos e imagens)
     e o resumo individual de cada dataset.
     """
-    offset = (page - 1)*limit
-    datasets = db.query(DatasetModel).order_by(DatasetModel.created_at.desc()).offset(offset).limit(limit).all()
 
-    total_datasets = db.query(func.count(DatasetModel.id)).scalar() or 0
+    query = db.query(DatasetModel)
+
+    """ Filtrar por nome """
+    if nome:
+        query = query.filter(DatasetModel.name.ilike(f"%{nome}%"))
+
+    """ Filtrar por ID """
+    if dataset_id:
+        query = query.filter(DatasetModel.id == str(dataset_id))
+
+    """ Filtrar por Licensa """
+    if license:
+        query = query.filter(DatasetModel.license == license.value)
+
+    """ Filtrar por Tipo """
+    if file_type:
+        query = (
+            query
+            .join(DatasetFileModel, DatasetFileModel.dataset_id_FK == DatasetModel.id)
+            .join(FileModel, FileModel.id_file == DatasetFileModel.file_id_FK)
+            .filter(FileModel.file_type == file_type.value)
+            .distinct()
+    )   
+
+    
+    total_datasets = query.count()
+
+    if order_by == DatasetOrder.RECENT:
+        query = query.order_by(DatasetModel.created_at.desc())
+
+    elif order_by == DatasetOrder.OLDEST:
+        query = query.order_by(DatasetModel.created_at.asc())
+
+    elif order_by == DatasetOrder.ALPHABETICAL:
+        query = query.order_by(DatasetModel.name.asc())
+
+    offset = (page - 1)*limit
+    datasets = query.offset(offset).limit(limit).all()
+
+
     total_pages = (total_datasets + limit - 1) // limit
     total_samples_geral = db.query(func.count(DatasetFileModel.file_id_FK)).scalar() or 0
     total_classes_geral = (
