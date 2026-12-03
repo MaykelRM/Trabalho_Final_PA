@@ -56,4 +56,9 @@ export const SelectBox = styled.div`
 export const ChartContainer = styled.div`
   width: 100%;
   height: 288px;
+
+  svg,
+  svg *:focus {
+    outline: none;
+  }
 `;
