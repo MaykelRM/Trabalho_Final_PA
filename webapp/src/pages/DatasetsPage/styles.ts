@@ -59,9 +59,9 @@ export const FilterButton = styled(Button)`
 
 export const CountLabel = styled.p`
   margin: 0;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--texto-cinza);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--azul-marinho);
 `;
 
 export const CardsGrid = styled.section`

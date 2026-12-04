@@ -101,7 +101,7 @@ export const Body = styled.div`
 
 export const Title = styled.h3`
   margin: 0;
-  font-size: 14px;
+  font-size: 18px;
   font-weight: 700;
   line-height: 1.3;
   color: var(--azul-marinho);
