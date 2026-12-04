@@ -43,7 +43,7 @@ def criar_dataset_service(dataset: DatasetCreate, db: Session) -> DatasetDetailR
         )
 
 
-def listar_datasets_service(db: Session, page: int = 1, limit: int =10, nome: str | None = None, dataset_id: UUID | None = None, license: License | None = None, file_type: str | None = None, order_by: DatasetOrder = DatasetOrder.RECENT) -> dict:
+def listar_datasets_service(db: Session, page: int = 1, limit: int =10, nome: str | None = None, dataset_id: UUID | None = None, license: License | None = None, file_type: str | None = None, classe: str | None = None, order_by: DatasetOrder = DatasetOrder.RECENT) -> dict:
     """
     Retorna o panorama geral de todos os datasets cadastrados, incluindo
     contadores globais (total de datasets, amostras, classes, vídeos e imagens)
@@ -74,7 +74,16 @@ def listar_datasets_service(db: Session, page: int = 1, limit: int =10, nome: st
             .distinct()
     )   
 
-    
+    if classe:
+        query = (
+        query
+        .join(
+            DatasetFileModel,
+            DatasetFileModel.dataset_id_FK == DatasetModel.id
+        )
+        .filter(DatasetFileModel.action_label.ilike(f"%{classe}%"))
+        .distinct()
+            )
     total_datasets = query.count()
 
     if order_by == DatasetOrder.RECENT:

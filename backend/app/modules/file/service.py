@@ -4,7 +4,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from app.shared.models import FileModel
 from .constants import FILE_NOT_FOUND
-from .schemas import FileCreate
+from .schemas import FileCreate, FileResponse
 
 
 def adicionar_file_service(file: FileCreate, db: Session) -> FileModel:
@@ -30,9 +30,33 @@ def adicionar_file_service(file: FileCreate, db: Session) -> FileModel:
         raise HTTPException(status_code=409, detail=f"Erro ao cadastrar arquivo: {erro}")
 
 
-def listar_files_service(db: Session) -> list[FileModel]:
+def listar_files_service(db: Session, page: int = 1, limit: int =10) -> dict:
     """Retorna todos os arquivos cadastrados no acervo."""
-    return db.query(FileModel).all()
+    query = db.query(FileModel)
+
+    total_amostras = query.count()    
+    total_pages = (total_amostras + limit - 1) // limit
+    offset = (page - 1)*limit
+
+    arquivos = (query
+            .order_by(FileModel.create_at.desc())
+            .offset(offset)
+            .limit(limit)
+            .all()
+    )
+
+    lista_formatada = [
+        FileResponse.model_validate(arquivo)
+        for arquivo in arquivos
+    ]
+
+    return {
+            "page": page,
+            "limit": limit,
+            "total_paginas": total_pages,
+            "total_amostras": total_amostras,
+            "listaDeArquivos": lista_formatada,
+        }
 
 
 def buscar_file_service(file_id: UUID, db: Session) -> FileModel:

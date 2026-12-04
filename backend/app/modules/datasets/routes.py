@@ -28,8 +28,8 @@ def criar_dataset(dataset: DatasetCreate, db: Session = Depends(get_db)):
 
 
 @router.get("/", response_model=ListaDatasetsResponse)
-def listar_datasets(db: Session = Depends(get_db), page: int = Query(default=1, ge=1), limit: int = Query(default=8, ge=1, le=100), nome: str | None = Query(default=None), dataset_id: UUID | None = Query(default=None), license: License | None = Query(default=None), file_type: file_Type | None = Query(default=None), order_by: DatasetOrder = Query(default=DatasetOrder.RECENT)):
-    return listar_datasets_service(db, page = page, limit = limit, nome = nome, dataset_id = dataset_id, license = license, file_type = file_type, order_by=order_by)
+def listar_datasets(db: Session = Depends(get_db), page: int = Query(default=1, ge=1), limit: int = Query(default=8, ge=1, le=100), nome: str | None = Query(default=None), dataset_id: UUID | None = Query(default=None), license: License | None = Query(default=None), file_type: file_Type | None = Query(default=None), classe: str | None = Query(default=None), order_by: DatasetOrder = Query(default=DatasetOrder.RECENT)):
+    return listar_datasets_service(db, page = page, limit = limit, nome = nome, dataset_id = dataset_id, license = license, file_type = file_type, classe = classe, order_by=order_by)
 
 
 @router.get("/{dataset_id}", response_model=DatasetDetailResponse)

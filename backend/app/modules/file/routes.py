@@ -1,8 +1,8 @@
 from uuid import UUID
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, status, Query
 from sqlalchemy.orm import Session
 from app.database import get_db
-from .schemas import FileCreate, FileResponse
+from .schemas import FileCreate, FileResponse, FileResponsePaginacao
 from .service import (
     adicionar_file_service,
     atualizar_file_service,
@@ -19,9 +19,9 @@ def adicionar_file(file: FileCreate, db: Session = Depends(get_db)):
     return adicionar_file_service(file, db)
 
 
-@router.get("/", response_model=list[FileResponse])
-def listar_files(db: Session = Depends(get_db)):
-    return listar_files_service(db)
+@router.get("/", response_model=FileResponsePaginacao)
+def listar_files(db: Session = Depends(get_db), page: int = Query(default=1, ge=1), limit: int = Query(default=8, ge=1, le=100)):
+    return listar_files_service(db, page = page, limit = limit)
 
 
 @router.get("/{file_id}", response_model=FileResponse)
