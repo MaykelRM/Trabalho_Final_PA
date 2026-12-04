@@ -130,7 +130,7 @@ export default function DatasetsGallery() {
           <S.Subtitle>Imagens e vídeos organizados para descobrir novas perspectivas.</S.Subtitle>
         </div>
 
-        <Button variant="primary" type="button" onClick={() => navigate("/datasets/novo")}>
+        <Button variant="primary" type="button" onClick={() => navigate("/cadastrar/dataset")}>
           + Novo dataset
         </Button>
       </S.TopHeader>
@@ -163,9 +163,14 @@ export default function DatasetsGallery() {
           onChange={(e) => setDraftSortMode(e.target.value as SortMode)}
         />
 
-        <Button variant="secondary" type="button" onClick={handleApplyFilters} disabled={loading}>
+        <S.FilterButton
+          variant="secondary"
+          type="button"
+          onClick={handleApplyFilters}
+          disabled={loading}
+        >
           Filtrar
-        </Button>
+        </S.FilterButton>
       </S.FiltersGrid>
 
       {error ? (
@@ -227,6 +232,7 @@ export default function DatasetsGallery() {
             type="button"
             disabled={loading}
             onClick={() => setPage(num)}
+            className="filter-button"
           >
             {num}
           </Button>

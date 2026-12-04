@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import { Button } from "../../components/form/Button";
 
 export const Page = styled.div`
   width: 100%;
@@ -47,6 +48,13 @@ export const FiltersGrid = styled.div`
     grid-template-columns: 1fr;
     align-items: stretch;
   }
+`;
+
+export const FilterButton = styled(Button)`
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 `;
 
 export const CountLabel = styled.p`

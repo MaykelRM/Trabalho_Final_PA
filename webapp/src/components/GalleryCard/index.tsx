@@ -1,3 +1,6 @@
+import { useEffect, useState } from "react";
+import imageIcon from "../../assets/imageIcon.svg";
+import videoIcon from "../../assets/videoIcon.svg";
 import * as S from "./styles";
 
 export type GalleryCardProps =
@@ -26,12 +29,18 @@ export type GalleryCardProps =
     };
 
 export default function GalleryCard(props: GalleryCardProps) {
+  const [imgError, setImgError] = useState(false);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [props.variant === "dataset" ? props.coverUrl : props.mediaUrl]);
+
   if (props.variant === "dataset") {
     return (
       <S.Card>
         <S.MediaBox>
-          {props.coverUrl ? (
-            <img src={props.coverUrl} alt={props.title} />
+          {props.coverUrl && !imgError ? (
+            <img src={props.coverUrl} alt={props.title} onError={() => setImgError(true)} />
           ) : (
             <S.MediaFallback>{props.mediaLabel}</S.MediaFallback>
           )}
@@ -42,11 +51,20 @@ export default function GalleryCard(props: GalleryCardProps) {
           <S.Description>{props.subtitle || "Sem descrição informada."}</S.Description>
 
           <S.MediaTag>
-            <span>{props.hasImages && props.hasVideos ? "▢ ▶" : props.hasVideos ? "▶" : "▢"}</span>
+            <span className="media-icons">
+              {props.hasImages && props.hasVideos ? (
+                <>
+                  <img src={imageIcon} alt="" aria-hidden="true" />
+                  <img src={videoIcon} alt="" aria-hidden="true" />
+                </>
+              ) : props.hasVideos ? (
+                <img src={videoIcon} alt="" aria-hidden="true" />
+              ) : (
+                <img src={imageIcon} alt="" aria-hidden="true" />
+              )}
+            </span>
             <span>{props.mediaLabel}</span>
           </S.MediaTag>
-
-          {props.origin && <S.MetaRow>{props.origin}</S.MetaRow>}
 
           <S.StatsRow>
             <S.StatBlock>
@@ -74,8 +92,10 @@ export default function GalleryCard(props: GalleryCardProps) {
       <S.MediaBox>
         {props.fileType === "video" ? (
           <video src={props.mediaUrl} preload="metadata" muted />
+        ) : !imgError ? (
+          <img src={props.mediaUrl} alt={props.title} onError={() => setImgError(true)} />
         ) : (
-          <img src={props.mediaUrl} alt={props.title} />
+          <S.MediaFallback>{props.title}</S.MediaFallback>
         )}
         <S.Badge $tone="dark">{props.fileType === "video" ? "▶ Vídeo" : "▢ Imagem"}</S.Badge>
       </S.MediaBox>
