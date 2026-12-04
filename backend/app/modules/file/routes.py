@@ -10,6 +10,7 @@ from .service import (
     deletar_file_service,
     listar_files_service,
 )
+from .constants import FileOrder, file_Type
 
 router = APIRouter(prefix="/files", tags=["Files"])
 
@@ -20,8 +21,8 @@ def adicionar_file(file: FileCreate, db: Session = Depends(get_db)):
 
 
 @router.get("/", response_model=FileResponsePaginacao)
-def listar_files(db: Session = Depends(get_db), page: int = Query(default=1, ge=1), limit: int = Query(default=8, ge=1, le=100)):
-    return listar_files_service(db, page = page, limit = limit)
+def listar_files(db: Session = Depends(get_db), page: int = Query(default=1, ge=1), limit: int = Query(default=8, ge=1, le=100), file_name: str | None = Query(default=None), id_file: UUID | None = Query(default=None), file_type: file_Type | None = Query(default=None), order_by: FileOrder = Query(default=FileOrder.RECENT)):
+    return listar_files_service(db, page = page, limit = limit, file_name = file_name, id_file = id_file, file_type = file_type, order_by = order_by)
 
 
 @router.get("/{file_id}", response_model=FileResponse)
