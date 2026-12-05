@@ -6,6 +6,7 @@ from .schemas import (
     DatasetFileCreate,
     DatasetFileDetailResponse,
     DatasetFileResponse,
+    ListaFilesDatasetsResponse
 )
 from .service import (
     atualizar_vinculo_service,
@@ -15,6 +16,8 @@ from .service import (
     listar_arquivos_do_dataset_service,
     listar_vinculos_service,
 )
+from fastapi import APIRouter, Depends, File, Form, Query, UploadFile, status
+
 
 router = APIRouter(prefix="/dataset-files", tags=["Dataset Files"])
 
@@ -38,9 +41,9 @@ def cadastrar_amostras(
     )
 
 
-@router.get("/dataset/{dataset_id}", response_model=list[DatasetFileDetailResponse])
-def listar_arquivos_do_dataset(dataset_id: UUID, db: Session = Depends(get_db)):
-    return listar_arquivos_do_dataset_service(dataset_id, db)
+@router.get("/dataset/{dataset_id}", response_model=ListaFilesDatasetsResponse)
+def listar_arquivos_do_dataset(dataset_id: UUID, db: Session = Depends(get_db), page: int = Query(default=1, ge=1),limit: int = Query(default=6, ge=1, le=100)):
+    return listar_arquivos_do_dataset_service(dataset_id, db, page = page, limit = limit)
 
 
 @router.post("/", response_model=DatasetFileResponse, status_code=status.HTTP_201_CREATED)

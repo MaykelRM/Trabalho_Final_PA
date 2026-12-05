@@ -14,6 +14,7 @@ from .constants import (
     VIDEO_EXTS,
 )
 from .schemas import DatasetFileCreate
+from sqlalchemy import func
 
 
 def cadastrar_amostras_service(
@@ -125,15 +126,29 @@ def cadastrar_amostras_service(
     return {"message": "Amostras vinculadas com sucesso."}
 
 
-def listar_arquivos_do_dataset_service(dataset_id: UUID, db: Session) -> list[dict]:
+def listar_arquivos_do_dataset_service(dataset_id: UUID, db: Session, page: int = 1, limit: int = 10) -> list[dict]:
     """
     Lista todos os arquivos vinculados a um dataset e identifica qual é o
     dataset primário (original) de cada arquivo através de um auto-join
     na tabela associativa `dataset_file`.
     """
+
+    offset = (page - 1)*limit
+
+
     VinculoAtual = aliased(DatasetFileModel)
     VinculoPrimario = aliased(DatasetFileModel)
     DatasetOriginal = aliased(DatasetModel)
+
+    total_arquivos = (
+        db.query(func.count(DatasetFileModel.file_id_FK))
+        .filter(DatasetFileModel.dataset_id_FK == str(dataset_id))
+        .scalar()
+        or 0
+    )
+
+    total_paginas = (total_arquivos + limit - 1) // limit
+
 
     resultados = (
         db.query(
@@ -156,10 +171,13 @@ def listar_arquivos_do_dataset_service(dataset_id: UUID, db: Session) -> list[di
         )
         .outerjoin(DatasetOriginal, DatasetOriginal.id == VinculoPrimario.dataset_id_FK)
         .filter(VinculoAtual.dataset_id_FK == str(dataset_id))
+        .order_by(FileModel.file_name.asc(), FileModel.id_file.asc())
+        .offset(offset)
+        .limit(limit)
         .all()
     )
 
-    return [
+    arquivos = [
         {
             "file_id": row.id_file,
             "file_name": row.file_name,
@@ -174,6 +192,16 @@ def listar_arquivos_do_dataset_service(dataset_id: UUID, db: Session) -> list[di
         }
         for row in resultados
     ]
+
+    return {
+            "page": page,
+            "limite": limit,
+            "total_paginas": total_paginas,
+            "total_arquivos": total_arquivos,
+            "datasetFiles": arquivos
+        }
+        
+    
 
 
 def criar_vinculo_service(dados: DatasetFileCreate, db: Session) -> DatasetFileModel:
