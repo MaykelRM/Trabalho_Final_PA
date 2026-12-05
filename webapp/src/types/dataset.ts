@@ -1,3 +1,7 @@
+export type MediaType = "image" | "video";
+
+export type DatasetOrderBy = "recent" | "oldest" | "alphabetical";
+
 export type ClassSummary = {
   name: string;
   total_samples: number;
@@ -31,9 +35,9 @@ export type DatasetsOverviewResponse = {
   total_videos: number;
   total_images: number;
   datasets: DatasetSummary[];
-  pagina?: number;
-  limite?: number;
-  total_paginas?: number;
+  pagina: number;
+  limite: number;
+  total_paginas: number;
 };
 
 export type DatasetFormData = {
@@ -43,15 +47,17 @@ export type DatasetFormData = {
   license: string;
 };
 
-export type DatasetFileItem = {
-  file_id: string;
-  file_name: string;
-  file_path: string;
-  file_type: "image" | "video" | string;
-  file_format: string;
-  file_resolution: string | null;
-  action_label: string;
-  is_primary: boolean;
-  primary_dataset_id: string | null;
-  primary_dataset_name: string | null;
+export type DatasetUpdatePayload = DatasetFormData & {
+  has_videos: boolean;
+  has_images: boolean;
+};
+
+export type DatasetsQueryParams = {
+  nome?: string;
+  license?: string;
+  file_type?: MediaType;
+  classe?: string;
+  order_by?: DatasetOrderBy;
+  page?: number;
+  limit?: number;
 };

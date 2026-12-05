@@ -13,6 +13,7 @@ export type GalleryCardProps =
       hasVideos?: boolean;
       origin?: string | null;
       coverUrl?: string;
+      coverType?: "image" | "video" | string;
       totalSamples: number;
       totalClasses: number;
       actionLabel?: string;
@@ -39,10 +40,19 @@ export default function GalleryCard(props: GalleryCardProps) {
     return (
       <S.Card>
         <S.MediaBox>
-          {props.coverUrl && !imgError ? (
-            <img src={props.coverUrl} alt={props.title} onError={() => setImgError(true)} />
-          ) : (
+          {!props.coverUrl || imgError ? (
             <S.MediaFallback>{props.mediaLabel}</S.MediaFallback>
+          ) : props.coverType === "video" ? (
+            <video
+              src={`${props.coverUrl}#t=0.001`}
+              preload="metadata"
+              muted
+              playsInline
+              aria-label={props.title}
+              onError={() => setImgError(true)}
+            />
+          ) : (
+            <img src={props.coverUrl} alt={props.title} onError={() => setImgError(true)} />
           )}
         </S.MediaBox>
 

@@ -1,8 +1,26 @@
-import type { DatasetFileItem } from "../types/dataset";
-import type { AddSamplesPayload } from "../types/sample";
+import type {
+  AddSamplesPayload,
+  DatasetCover,
+  DatasetFileItem,
+  DatasetFilesListResponse,
+  DatasetFilesQueryParams,
+} from "../types/sample";
 import { getMediaResolution } from "../utils/mediaResolution";
+import { API_URL, request } from "./api";
 
-export const API_URL = "http://localhost:8000";
+export function buildMediaUrl(filePath?: string | null): string {
+  if (!filePath || typeof filePath !== "string") return "";
+
+  const trimmed = filePath.trim();
+  if (!trimmed || /^https?:\/\//.test(trimmed)) return trimmed;
+
+  return `${API_URL}/${trimmed.replace(/^\/+/, "")}`;
+}
+
+export function resolveCover(files: DatasetFileItem[]): DatasetCover | undefined {
+  const first = files.find((f) => f.file_path);
+  return first && { url: buildMediaUrl(first.file_path), type: first.file_type };
+}
 
 export async function addSamplesToDataset(payload: AddSamplesPayload): Promise<void> {
   const formData = new FormData();
@@ -17,35 +35,60 @@ export async function addSamplesToDataset(payload: AddSamplesPayload): Promise<v
     formData.append("resolutions", resolutions[index]);
   });
 
-  const response = await fetch(`${API_URL}/dataset-files/samples`, {
+  await request("/dataset-files/samples", "Erro ao cadastrar amostras.", {
     method: "POST",
     body: formData,
   });
-
-  if (!response.ok) {
-    throw new Error("Erro ao cadastrar amostras.");
-  }
 }
 
-export async function getDatasetFiles(datasetId: string): Promise<DatasetFileItem[]> {
-  // Se o seu endpoint for /dataset-files/?dataset_id=... ou /datasets/:id/files, ajuste aqui
-  const response = await fetch(`${API_URL}/dataset-files/dataset/${datasetId}`);
-  if (!response.ok) {
-    throw new Error("Erro ao buscar arquivos do dataset.");
-  }
-  return response.json();
+function filterFiles(files: DatasetFileItem[], params: DatasetFilesQueryParams): DatasetFileItem[] {
+  const { className, onlyReused, fileType, search } = params;
+  const term = search?.trim().toLowerCase() ?? "";
+
+  return files.filter((file) => {
+    if (className && className !== "ALL" && file.action_label !== className) return false;
+    if (onlyReused && file.is_primary) return false;
+    if (fileType && fileType !== "ALL" && file.file_type !== fileType) return false;
+    if (!term) return true;
+
+    return [file.file_name, file.action_label, String(file.file_id)].some((value) =>
+      value.toLowerCase().includes(term)
+    );
+  });
 }
 
-export function buildMediaUrl(filePath: string): string {
-  return `${API_URL}/${filePath.replace(/^\/+/, "")}`;
+function sortFiles(
+  files: DatasetFileItem[],
+  sort: DatasetFilesQueryParams["sort"]
+): DatasetFileItem[] {
+  if (sort !== "NAME_ASC" && sort !== "CLASS_ASC") return files;
+
+  const key = sort === "NAME_ASC" ? "file_name" : "action_label";
+  return [...files].sort((a, b) => a[key].localeCompare(b[key], "pt-BR"));
 }
 
-export function resolveCoverUrl(files: DatasetFileItem[]): string | undefined {
-  const firstImage = files.find((f) => f.file_type === "image" && Boolean(f.file_path));
-  if (firstImage) return buildMediaUrl(firstImage.file_path);
+export async function getDatasetFiles(
+  datasetId: string,
+  params: DatasetFilesQueryParams = {}
+): Promise<DatasetFilesListResponse> {
+  const page = params.page && params.page > 0 ? params.page : 1;
+  const limit = params.limit && params.limit > 0 ? params.limit : 50;
+  const query = new URLSearchParams({ page: String(page), limit: String(limit) });
 
-  const firstAny = files.find((f) => Boolean(f.file_path));
-  if (firstAny) return buildMediaUrl(firstAny.file_path);
+  const response = await request(
+    `/dataset-files/dataset/${datasetId}?${query}`,
+    "Erro ao buscar arquivos do dataset."
+  );
 
-  return undefined;
+  const data: DatasetFilesListResponse = await response.json();
+  const rawList = Array.isArray(data?.datasetFiles) ? data.datasetFiles : [];
+  const files = sortFiles(filterFiles(rawList, params), params.sort);
+
+  return {
+    page: data?.page ?? page,
+    limite: data?.limite ?? limit,
+    total_paginas: data?.total_paginas ?? 1,
+    total_arquivos: data?.total_arquivos ?? files.length,
+    datasetFiles: files,
+  };
 }
