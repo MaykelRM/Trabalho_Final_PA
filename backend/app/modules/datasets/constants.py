@@ -9,3 +9,8 @@ class License(str, Enum):
     UNKNOWN = "UNKNOWN"
 
 DATASET_NOT_FOUND = "Dataset não encontrado"
+
+class DatasetOrder(str, Enum):
+    RECENT = "recent"
+    OLDEST = "oldest"
+    ALPHABETICAL = "alphabetical"

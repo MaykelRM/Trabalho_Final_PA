@@ -31,3 +31,10 @@ class DatasetFileDetailResponse(BaseModel):
     is_primary: bool
     primary_dataset_id: UUID | None = None
     primary_dataset_name: str | None = None
+
+class ListaFilesDatasetsResponse(BaseModel):
+    page: int
+    limite: int
+    total_paginas: int
+    total_arquivos: int
+    datasetFiles: list[DatasetFileDetailResponse]
