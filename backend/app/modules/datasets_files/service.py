@@ -3,6 +3,7 @@ import shutil
 import uuid
 from uuid import UUID
 from fastapi import HTTPException, UploadFile
+from sqlalchemy import String, cast, func, or_
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, aliased
 from app.shared.models import DatasetFileModel, DatasetModel, FileModel
@@ -126,33 +127,66 @@ def cadastrar_amostras_service(
     return {"message": "Amostras vinculadas com sucesso."}
 
 
-def listar_arquivos_do_dataset_service(dataset_id: UUID, db: Session, page: int = 1, limit: int = 10) -> list[dict]:
+def listar_arquivos_do_dataset_service(
+    dataset_id: UUID,
+    db: Session,
+    page: int = 1,
+    limit: int = 6,
+    search: str | None = None,
+    class_name: str | None = None,
+    file_type: str | None = None,
+    only_reused: bool = False,
+    sort: str = "NAME_ASC",
+) -> dict:
     """
     Lista todos os arquivos vinculados a um dataset e identifica qual é o
     dataset primário (original) de cada arquivo através de um auto-join
     na tabela associativa `dataset_file`.
     """
 
-    offset = (page - 1)*limit
-
-
     VinculoAtual = aliased(DatasetFileModel)
     VinculoPrimario = aliased(DatasetFileModel)
     DatasetOriginal = aliased(DatasetModel)
 
+    filtros = [VinculoAtual.dataset_id_FK == str(dataset_id)]
+
+    if class_name:
+        filtros.append(VinculoAtual.action_label == class_name)
+    if file_type:
+        filtros.append(FileModel.file_type == file_type)
+    if only_reused:
+        filtros.append(VinculoAtual.is_primary.is_(False))
+
+    termo = (search or "").strip()
+    if termo:
+        # autoescape trata % e _ digitados pelo usuário como texto comum
+        filtros.append(
+            or_(
+                FileModel.file_name.icontains(termo, autoescape=True),
+                VinculoAtual.action_label.icontains(termo, autoescape=True),
+                cast(FileModel.id_file, String).icontains(termo, autoescape=True),
+            )
+        )
+
+    # A contagem usa os mesmos filtros da listagem
     total_arquivos = (
-        db.query(func.count(DatasetFileModel.file_id_FK))
-        .filter(DatasetFileModel.dataset_id_FK == str(dataset_id))
+        db.query(func.count(FileModel.id_file))
+        .join(VinculoAtual, FileModel.id_file == VinculoAtual.file_id_FK)
+        .filter(*filtros)
         .scalar()
         or 0
     )
-
     total_paginas = (total_arquivos + limit - 1) // limit
 
+    ordenacoes = {
+        "RECENT": [VinculoAtual.create_at.desc()],
+        "NAME_ASC": [FileModel.file_name.asc()],
+        "CLASS_ASC": [VinculoAtual.action_label.asc(), FileModel.file_name.asc()],
+    }
 
     resultados = (
         db.query(
-            FileModel.id_file,
+            FileModel.id_file.label("file_id"),
             FileModel.file_name,
             FileModel.file_path,
             FileModel.file_type,
@@ -167,41 +201,24 @@ def listar_arquivos_do_dataset_service(dataset_id: UUID, db: Session, page: int 
         .outerjoin(
             VinculoPrimario,
             (VinculoPrimario.file_id_FK == FileModel.id_file)
-            & (VinculoPrimario.is_primary == True),
+            & (VinculoPrimario.is_primary.is_(True)),
         )
         .outerjoin(DatasetOriginal, DatasetOriginal.id == VinculoPrimario.dataset_id_FK)
-        .filter(VinculoAtual.dataset_id_FK == str(dataset_id))
-        .order_by(FileModel.file_name.asc(), FileModel.id_file.asc())
-        .offset(offset)
+        .filter(*filtros)
+        # id_file desempata, para nenhum item repetir ou sumir entre páginas
+        .order_by(*ordenacoes[sort], FileModel.id_file.asc())
+        .offset((page - 1) * limit)
         .limit(limit)
         .all()
     )
 
-    arquivos = [
-        {
-            "file_id": row.id_file,
-            "file_name": row.file_name,
-            "file_path": row.file_path,
-            "file_type": row.file_type,
-            "file_format": row.file_format,
-            "file_resolution": row.file_resolution,
-            "action_label": row.action_label,
-            "is_primary": row.is_primary,
-            "primary_dataset_id": row.primary_dataset_id,
-            "primary_dataset_name": row.primary_dataset_name,
-        }
-        for row in resultados
-    ]
-
     return {
-            "page": page,
-            "limite": limit,
-            "total_paginas": total_paginas,
-            "total_arquivos": total_arquivos,
-            "datasetFiles": arquivos
-        }
-        
-    
+        "page": page,
+        "limite": limit,
+        "total_paginas": total_paginas,
+        "total_arquivos": total_arquivos,
+        "datasetFiles": [dict(row._mapping) for row in resultados],
+    }
 
 
 def criar_vinculo_service(dados: DatasetFileCreate, db: Session) -> DatasetFileModel:

@@ -78,6 +78,9 @@ export const MediaTag = styled.div`
 `;
 
 export const Badge = styled.span<{ $tone?: "dark" | "orange" }>`
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   position: ${({ $tone }) => ($tone === "dark" ? "absolute" : "static")};
   top: 8px;
   right: 8px;
@@ -85,10 +88,13 @@ export const Badge = styled.span<{ $tone?: "dark" | "orange" }>`
   border-radius: 6px;
   font-size: 11px;
   font-weight: 600;
-  background-color: ${({ $tone }) =>
-    $tone === "dark" ? "rgba(20, 38, 66, 0.85)" : "var(--fundo-input)"};
+  background-color: ${({ $tone }) => ($tone === "dark" ? "rgba(20, 38, 66, 0.85)" : "#FFF0E5")};
   color: ${({ $tone }) => ($tone === "dark" ? "#ffffff" : "var(--laranja)")};
   border: 1px solid ${({ $tone }) => ($tone === "dark" ? "transparent" : "var(--borda)")};
+
+  img {
+    filter: ${({ $tone }) => ($tone === "dark" ? "brightness(0) invert(1)" : "var(--laranja)")};
+  }
 `;
 
 export const Body = styled.div`
@@ -125,10 +131,23 @@ export const Description = styled.p`
 export const MetaRow = styled.div`
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 8px;
   font-size: 11px;
   color: var(--texto-cinza);
+
+  .class-name {
+    background-color: var(--fundo-input);
+    padding: 2px 16px;
+  }
+
+  /* Estiliza o S.Badge (ou qualquer outro elemento irmão) */
+  span {
+    display: inline-block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 `;
 
 export const StatsRow = styled.div`

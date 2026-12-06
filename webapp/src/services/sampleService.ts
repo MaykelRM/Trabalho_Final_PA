@@ -41,54 +41,23 @@ export async function addSamplesToDataset(payload: AddSamplesPayload): Promise<v
   });
 }
 
-function filterFiles(files: DatasetFileItem[], params: DatasetFilesQueryParams): DatasetFileItem[] {
-  const { className, onlyReused, fileType, search } = params;
-  const term = search?.trim().toLowerCase() ?? "";
-
-  return files.filter((file) => {
-    if (className && className !== "ALL" && file.action_label !== className) return false;
-    if (onlyReused && file.is_primary) return false;
-    if (fileType && fileType !== "ALL" && file.file_type !== fileType) return false;
-    if (!term) return true;
-
-    return [file.file_name, file.action_label, String(file.file_id)].some((value) =>
-      value.toLowerCase().includes(term)
-    );
-  });
-}
-
-function sortFiles(
-  files: DatasetFileItem[],
-  sort: DatasetFilesQueryParams["sort"]
-): DatasetFileItem[] {
-  if (sort !== "NAME_ASC" && sort !== "CLASS_ASC") return files;
-
-  const key = sort === "NAME_ASC" ? "file_name" : "action_label";
-  return [...files].sort((a, b) => a[key].localeCompare(b[key], "pt-BR"));
-}
-
 export async function getDatasetFiles(
   datasetId: string,
   params: DatasetFilesQueryParams = {}
 ): Promise<DatasetFilesListResponse> {
-  const page = params.page && params.page > 0 ? params.page : 1;
-  const limit = params.limit && params.limit > 0 ? params.limit : 50;
+  const { page = 1, limit = 6, search, className, fileType, onlyReused, sort } = params;
   const query = new URLSearchParams({ page: String(page), limit: String(limit) });
+
+  if (search?.trim()) query.set("search", search.trim());
+  if (className && className !== "ALL") query.set("class_name", className);
+  if (fileType && fileType !== "ALL") query.set("file_type", fileType);
+  if (onlyReused) query.set("only_reused", "true");
+  if (sort) query.set("sort", sort);
 
   const response = await request(
     `/dataset-files/dataset/${datasetId}?${query}`,
     "Erro ao buscar arquivos do dataset."
   );
 
-  const data: DatasetFilesListResponse = await response.json();
-  const rawList = Array.isArray(data?.datasetFiles) ? data.datasetFiles : [];
-  const files = sortFiles(filterFiles(rawList, params), params.sort);
-
-  return {
-    page: data?.page ?? page,
-    limite: data?.limite ?? limit,
-    total_paginas: data?.total_paginas ?? 1,
-    total_arquivos: data?.total_arquivos ?? files.length,
-    datasetFiles: files,
-  };
+  return response.json();
 }

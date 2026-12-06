@@ -107,14 +107,32 @@ export default function GalleryCard(props: GalleryCardProps) {
         ) : (
           <S.MediaFallback>{props.title}</S.MediaFallback>
         )}
-        <S.Badge $tone="dark">{props.fileType === "video" ? "▶ Vídeo" : "▢ Imagem"}</S.Badge>
+        <S.Badge $tone="dark">
+          {props.fileType === "video" ? (
+            <>
+              <img src={videoIcon} alt="" aria-hidden="true" />
+              <span>Vídeo</span>
+            </>
+          ) : (
+            <>
+              <img src={imageIcon} alt="" aria-hidden="true" />
+              <span>Imagem</span>
+            </>
+          )}
+        </S.Badge>
       </S.MediaBox>
 
       <S.Body>
         <S.Title title={props.title}>{props.title}</S.Title>
         <S.MetaRow>
-          <span>{props.actionLabelTag}</span>
-          {props.reusedFromName && <S.Badge $tone="orange">⇄ {props.reusedFromName}</S.Badge>}
+          <span className="class-name" title={props.actionLabelTag}>
+            {props.actionLabelTag}
+          </span>
+          {props.reusedFromName && (
+            <S.Badge $tone="orange" title={`Reutilizado de: ${props.reusedFromName}`}>
+              ⇄ {props.reusedFromName}
+            </S.Badge>
+          )}
         </S.MetaRow>
       </S.Body>
     </S.Card>
