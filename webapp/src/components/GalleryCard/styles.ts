@@ -80,6 +80,8 @@ export const MediaTag = styled.div`
 export const Badge = styled.span<{ $tone?: "dark" | "orange" }>`
   display: inline-flex;
   align-items: center;
+  white-space: nowrap;
+  flex-shrink: 0;
   gap: 6px;
   position: ${({ $tone }) => ($tone === "dark" ? "absolute" : "static")};
   top: 8px;
@@ -93,7 +95,9 @@ export const Badge = styled.span<{ $tone?: "dark" | "orange" }>`
   border: 1px solid ${({ $tone }) => ($tone === "dark" ? "transparent" : "var(--borda)")};
 
   img {
-    filter: ${({ $tone }) => ($tone === "dark" ? "brightness(0) invert(1)" : "var(--laranja)")};
+    display: block;
+    flex-shrink: 0;
+    filter: ${({ $tone }) => ($tone === "dark" ? "brightness(0) invert(1)" : "none")};
   }
 `;
 
@@ -139,11 +143,7 @@ export const MetaRow = styled.div`
   .class-name {
     background-color: var(--fundo-input);
     padding: 2px 16px;
-  }
-
-  /* Estiliza o S.Badge (ou qualquer outro elemento irmão) */
-  span {
-    display: inline-block;
+    border-radius: 6px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;

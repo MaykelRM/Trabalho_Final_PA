@@ -27,16 +27,22 @@ def adicionar_file_service(file: FileCreate, db: Session) -> FileModel:
         return novo_arquivo
     except IntegrityError as erro:
         db.rollback()
-        raise HTTPException(status_code=409, detail=f"Erro ao cadastrar arquivo: {erro}")
+        raise HTTPException(
+            status_code=409, detail=f"Erro ao cadastrar arquivo: {erro}"
+        )
 
 
-def listar_files_service(db: Session, page: int = 1, limit: int =10, file_name: str | None = None, id_file: UUID | None = None, file_type: str | None = None, order_by: FileOrder = FileOrder.RECENT) -> dict:
+def listar_files_service(
+    db: Session,
+    page: int = 1,
+    limit: int = 10,
+    file_name: str | None = None,
+    id_file: UUID | None = None,
+    file_type: str | None = None,
+    order_by: FileOrder = FileOrder.RECENT,
+) -> dict:
     """Retorna todos os arquivos cadastrados no acervo."""
     query = db.query(FileModel)
-
-    total_amostras = query.count()    
-    total_pages = (total_amostras + limit - 1) // limit
-    offset = (page - 1)*limit
 
     if file_name:
         query = query.filter(FileModel.file_name.ilike(f"%{file_name}%"))
@@ -49,33 +55,31 @@ def listar_files_service(db: Session, page: int = 1, limit: int =10, file_name: 
         query = query.filter(FileModel.file_type == file_type.value)
 
     if order_by == FileOrder.RECENT:
-            query = query.order_by(FileModel.create_at.desc())
-    
+        query = query.order_by(FileModel.create_at.desc())
+
     elif order_by == FileOrder.OLDEST:
         query = query.order_by(FileModel.create_at.asc())
-    
+
     elif order_by == FileOrder.ALPHABETICAL:
         query = query.order_by(FileModel.file_name.asc())
 
-    arquivos = (query
-            .order_by(FileModel.create_at.desc())
-            .offset(offset)
-            .limit(limit)
-            .all()
+    total_amostras = query.count()
+    total_pages = (total_amostras + limit - 1) // limit
+    offset = (page - 1) * limit
+
+    arquivos = (
+        query.order_by(FileModel.create_at.desc()).offset(offset).limit(limit).all()
     )
 
-    lista_formatada = [
-        FileResponse.model_validate(arquivo)
-        for arquivo in arquivos
-    ]
+    lista_formatada = [FileResponse.model_validate(arquivo) for arquivo in arquivos]
 
     return {
-            "page": page,
-            "limit": limit,
-            "total_paginas": total_pages,
-            "total_amostras": total_amostras,
-            "listaDeArquivos": lista_formatada,
-        }
+        "page": page,
+        "limit": limit,
+        "total_paginas": total_pages,
+        "total_amostras": total_amostras,
+        "listaDeArquivos": lista_formatada,
+    }
 
 
 def buscar_file_service(file_id: UUID, db: Session) -> FileModel:
@@ -102,7 +106,9 @@ def atualizar_file_service(file_id: UUID, dados: FileCreate, db: Session) -> Fil
         return arquivo
     except IntegrityError as erro:
         db.rollback()
-        raise HTTPException(status_code=409, detail=f"Erro ao atualizar arquivo: {erro}")
+        raise HTTPException(
+            status_code=409, detail=f"Erro ao atualizar arquivo: {erro}"
+        )
 
 
 def deletar_file_service(file_id: UUID, db: Session) -> None:

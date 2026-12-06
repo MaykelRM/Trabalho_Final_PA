@@ -3,6 +3,7 @@ import Layout from "./components/layout";
 import HomePage from "./pages/HomePage/HomePage";
 import DatasetsPage from "./pages/DatasetsPage/DatasetsPage";
 import DatasetDetailPage from "./pages/DatasetDetailPage/DatasetDetailPage";
+import SampleDetailPage from "./pages/SampleDetailPage/SampleDetailPage";
 import NewDatasetPage from "./pages/NewDatasetPage/NewDatasetPage";
 import NewSamplesPage from "./pages/NewSamplesPage/NewSamplesPage";
 import NotFoundPage from "./pages/NotFoundPage/NotFoundPage";
@@ -18,6 +19,7 @@ function App() {
         <Route path="/datasets" element={<DatasetsPage />} />
         <Route path="/datasets/:datasetId" element={<DatasetDetailPage />} />
         <Route path="/cadastrar/dataset" element={<NewDatasetPage />} />
+        <Route path="/datasets/:datasetId/amostras/:fileId" element={<SampleDetailPage />} />
         <Route path="/cadastrar/amostras" element={<NewSamplesPage />} />
         <Route path="/editar/dataset" element={<EditDatasetPage />} />
         <Route path="/editar/dataset/amostras" element={<EditDatasetSamplesPage />} />

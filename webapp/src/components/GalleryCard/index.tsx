@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import imageIcon from "../../assets/imageIcon.svg";
 import videoIcon from "../../assets/videoIcon.svg";
+import reusedIcon from "../../assets/reusedIcon.svg";
 import * as S from "./styles";
 
 export type GalleryCardProps =
@@ -130,7 +131,7 @@ export default function GalleryCard(props: GalleryCardProps) {
           </span>
           {props.reusedFromName && (
             <S.Badge $tone="orange" title={`Reutilizado de: ${props.reusedFromName}`}>
-              ⇄ {props.reusedFromName}
+              <img src={reusedIcon} alt="Amostra Reutilizada" /> {props.reusedFromName}
             </S.Badge>
           )}
         </S.MetaRow>

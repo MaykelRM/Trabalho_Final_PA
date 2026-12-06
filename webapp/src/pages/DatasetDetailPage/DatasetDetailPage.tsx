@@ -204,6 +204,7 @@ export default function DatasetDetailPage() {
                 <GalleryCard
                   key={`${file.file_id}-${file.action_label}`}
                   variant="sample"
+                  onClick={() => navigate(`/datasets/${dataset.id}/amostras/${file.file_id}`)}
                   title={file.file_name}
                   actionLabelTag={file.action_label}
                   fileType={file.file_type}
