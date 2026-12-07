@@ -46,6 +46,13 @@ export const MediaFallback = styled.div`
   font-weight: 500;
   color: var(--texto-cinza);
   background-color: var(--fundo-input);
+
+  img {
+    display: block;
+    flex-shrink: 0;
+    width: 40%;
+    height: 40%;
+  }
 `;
 
 export const MediaTag = styled.div`

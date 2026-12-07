@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import imageIcon from "../../assets/imageIcon.svg";
 import videoIcon from "../../assets/videoIcon.svg";
+import orangeNoFileIcon from "../../assets/orangeNoFileIcon.svg";
+import grayNoFileIcon from "../../assets/grayNoFileIcon.svg";
 import reusedIcon from "../../assets/reusedIcon.svg";
 import * as S from "./styles";
 
@@ -42,7 +44,9 @@ export default function GalleryCard(props: GalleryCardProps) {
       <S.Card>
         <S.MediaBox>
           {!props.coverUrl || imgError ? (
-            <S.MediaFallback>{props.mediaLabel}</S.MediaFallback>
+            <S.MediaFallback>
+              <img src={grayNoFileIcon} alt={props.mediaLabel} />
+            </S.MediaFallback>
           ) : props.coverType === "video" ? (
             <video
               src={`${props.coverUrl}#t=0.001`}
@@ -70,8 +74,10 @@ export default function GalleryCard(props: GalleryCardProps) {
                 </>
               ) : props.hasVideos ? (
                 <img src={videoIcon} alt="" aria-hidden="true" />
-              ) : (
+              ) : props.hasImages ? (
                 <img src={imageIcon} alt="" aria-hidden="true" />
+              ) : (
+                <img src={orangeNoFileIcon} alt="" aria-hidden="true" />
               )}
             </span>
             <span>{props.mediaLabel}</span>
