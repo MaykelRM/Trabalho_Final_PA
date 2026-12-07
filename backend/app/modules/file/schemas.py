@@ -22,3 +22,10 @@ class FileResponse(BaseModel):
     file_resolution: str | None = None
     create_at: datetime
     update_at: datetime
+
+class FileResponsePaginacao(BaseModel):
+    page: int
+    limit: int
+    total_paginas: int
+    total_amostras: int
+    listaDeArquivos: list[FileResponse]

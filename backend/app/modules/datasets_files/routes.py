@@ -2,10 +2,12 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, File, Form, UploadFile, status
 from sqlalchemy.orm import Session
 from app.database import get_db
+from typing import Literal
 from .schemas import (
     DatasetFileCreate,
     DatasetFileDetailResponse,
     DatasetFileResponse,
+    ListaFilesDatasetsResponse,
 )
 from .service import (
     atualizar_vinculo_service,
@@ -15,6 +17,7 @@ from .service import (
     listar_arquivos_do_dataset_service,
     listar_vinculos_service,
 )
+from fastapi import APIRouter, Depends, File, Form, Query, UploadFile, status
 
 router = APIRouter(prefix="/dataset-files", tags=["Dataset Files"])
 
@@ -38,12 +41,34 @@ def cadastrar_amostras(
     )
 
 
-@router.get("/dataset/{dataset_id}", response_model=list[DatasetFileDetailResponse])
-def listar_arquivos_do_dataset(dataset_id: UUID, db: Session = Depends(get_db)):
-    return listar_arquivos_do_dataset_service(dataset_id, db)
+@router.get("/dataset/{dataset_id}", response_model=ListaFilesDatasetsResponse)
+def listar_arquivos_do_dataset(
+    dataset_id: UUID,
+    db: Session = Depends(get_db),
+    page: int = Query(default=1, ge=1),
+    limit: int = Query(default=6, ge=1, le=100),
+    search: str | None = Query(default=None, max_length=255),
+    class_name: str | None = Query(default=None),
+    file_type: Literal["image", "video"] | None = Query(default=None),
+    only_reused: bool = Query(default=False),
+    sort: Literal["RECENT", "NAME_ASC", "CLASS_ASC"] = Query(default="NAME_ASC"),
+):
+    return listar_arquivos_do_dataset_service(
+        dataset_id,
+        db,
+        page=page,
+        limit=limit,
+        search=search,
+        class_name=class_name,
+        file_type=file_type,
+        only_reused=only_reused,
+        sort=sort,
+    )
 
 
-@router.post("/", response_model=DatasetFileResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/", response_model=DatasetFileResponse, status_code=status.HTTP_201_CREATED
+)
 def criar_vinculo(dados: DatasetFileCreate, db: Session = Depends(get_db)):
     return criar_vinculo_service(dados, db)
 

@@ -124,7 +124,7 @@ python -m uvicorn app.main:app --reload
 
 ```bash
 # Entre na pasta do frontend
-cd frontend
+cd webapp
 
 # Instale as dependências do Node
 npm install

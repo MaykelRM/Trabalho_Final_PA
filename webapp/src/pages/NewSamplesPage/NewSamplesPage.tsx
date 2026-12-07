@@ -44,7 +44,7 @@ export default function NewSamplesPage() {
           setDatasets(res?.datasets ?? []);
         }
       })
-        .catch(() => {
+      .catch(() => {
         if (isMounted) {
           setDatasets([]);
           toast.error("Erro ao carregar datasets.");
@@ -75,8 +75,8 @@ export default function NewSamplesPage() {
           detail.has_videos && detail.has_images
             ? "Misto"
             : detail.has_videos
-            ? "Vídeos"
-            : "Imagens";
+              ? "Vídeos"
+              : "Imagens";
 
         const mapped: DatasetClassItem[] = (detail.classes ?? []).map((cls) => ({
           id: `${detail.id}::${cls.name}`,
@@ -98,16 +98,12 @@ export default function NewSamplesPage() {
   // Remove um dataset de origem e desmarca suas classes
   function handleRemoveSource(sourceId: string) {
     setSourceDatasetIds((prev) => prev.filter((id) => id !== sourceId));
-    setSelectedClassIds((prev) =>
-      prev.filter((classId) => !classId.startsWith(`${sourceId}::`))
-    );
+    setSelectedClassIds((prev) => prev.filter((classId) => !classId.startsWith(`${sourceId}::`)));
   }
 
   function handleToggleClass(classId: string) {
     setSelectedClassIds((prev) =>
-      prev.includes(classId)
-        ? prev.filter((id) => id !== classId)
-        : [...prev, classId]
+      prev.includes(classId) ? prev.filter((id) => id !== classId) : [...prev, classId]
     );
   }
 
@@ -132,18 +128,12 @@ export default function NewSamplesPage() {
     }
   }
 
-  const selectedClassesData = availableClasses.filter((cls) =>
-    selectedClassIds.includes(cls.id)
-  );
+  const selectedClassesData = availableClasses.filter((cls) => selectedClassIds.includes(cls.id));
 
-  const totalReusedSamples = selectedClassesData.reduce(
-    (sum, item) => sum + item.total_samples,
-    0
-  );
+  const totalReusedSamples = selectedClassesData.reduce((sum, item) => sum + item.total_samples, 0);
 
-  const distinctSourceDatasetsCount = new Set(
-    selectedClassesData.map((item) => item.dataset_id)
-  ).size;
+  const distinctSourceDatasetsCount = new Set(selectedClassesData.map((item) => item.dataset_id))
+    .size;
 
   function clearForm() {
     setTargetDatasetId("");
@@ -205,18 +195,25 @@ export default function NewSamplesPage() {
         const nextHasVideos = targetDataset.has_videos || uploadedHasVideo || reusedHasVideo;
         const nextHasImages = targetDataset.has_images || uploadedHasImage || reusedHasImage;
 
-        if (nextHasVideos !== targetDataset.has_videos || nextHasImages !== targetDataset.has_images) {
+        if (
+          nextHasVideos !== targetDataset.has_videos ||
+          nextHasImages !== targetDataset.has_images
+        ) {
           const updated = await updateDataset(targetDataset.id, {
             name: targetDataset.name,
-            description: targetDataset.description,
-            origin: targetDataset.origin,
+            description: targetDataset.description ?? "",
+            origin: targetDataset.origin ?? "",
             license: targetDataset.license,
             has_videos: nextHasVideos,
             has_images: nextHasImages,
           });
 
           setDatasets((prev) =>
-            prev.map((ds) => (ds.id === updated.id ? { ...ds, has_videos: updated.has_videos, has_images: updated.has_images } : ds))
+            prev.map((ds) =>
+              ds.id === updated.id
+                ? { ...ds, has_videos: updated.has_videos, has_images: updated.has_images }
+                : ds
+            )
           );
         }
       }
@@ -273,12 +270,8 @@ export default function NewSamplesPage() {
             title="Arraste imagens e vídeos aqui"
             subtitle="ou selecione os arquivos"
             helperText="JPG, PNG, MP4, AVI e MOV"
-            onInvalidFiles={() =>
-              toast.error("Formato inválido. Use JPG, PNG, MP4, AVI ou MOV.")
-            }
-            onDuplicateFiles={() =>
-              toast.info("Arquivos repetidos foram ignorados.")
-            }
+            onInvalidFiles={() => toast.error("Formato inválido. Use JPG, PNG, MP4, AVI ou MOV.")}
+            onDuplicateFiles={() => toast.info("Arquivos repetidos foram ignorados.")}
           />
         </S.Card>
 
@@ -288,7 +281,7 @@ export default function NewSamplesPage() {
             <p>Selecione classes de origem para importar suas amostras para a nova classe acima.</p>
           </S.CardHeader>
 
-        <S.Wrapper $columns={2}>
+          <S.Wrapper $columns={2}>
             <TagSelect
               label="Datasets de origem"
               placeholder="Selecionar datasets de origem..."
@@ -357,16 +350,10 @@ export default function NewSamplesPage() {
           Cancelar
         </Button>
 
-        <Button
-          variant="primary"
-          type="submit"
-          form="samples-form"
-          disabled={isSubmitting}
-        >
+        <Button variant="primary" type="submit" form="samples-form" disabled={isSubmitting}>
           {isSubmitting ? "Cadastrando..." : "+ Cadastrar amostras"}
         </Button>
       </S.ActionsRow>
     </S.Container>
   );
 }
-
