@@ -22,7 +22,7 @@ function App() {
         <Route path="/datasets/:datasetId/amostras/:fileId" element={<SampleDetailPage />} />
         <Route path="/cadastrar/amostras" element={<NewSamplesPage />} />
         <Route path="/datasets/:datasetId/editar" element={<EditDatasetPage />} />
-        <Route path="/editar/dataset/amostras" element={<EditDatasetSamplesPage />} />
+        <Route path="/datasets/:datasetId/amostras/editar" element={<EditDatasetSamplesPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

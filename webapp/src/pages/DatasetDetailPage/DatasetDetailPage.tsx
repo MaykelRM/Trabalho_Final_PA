@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { Button } from "../../components/form/Button";
 import { SelectField } from "../../components/form/SelectField";
@@ -37,6 +37,10 @@ export default function DatasetDetailPage() {
     page
   );
 
+  useEffect(() => {
+    if (filesError) toast.error(filesError);
+  }, [filesError, toast]);
+
   if (datasetError) return <S.Message>{datasetError}</S.Message>;
   if (!dataset) return <S.Message>Carregando dataset...</S.Message>;
 
@@ -73,6 +77,7 @@ export default function DatasetDetailPage() {
     try {
       setIsDeleting(true);
       await deleteDataset(dataset.id);
+      toast.success(`Dataset "${dataset.name}" excluído.`);
       navigate("/datasets");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Erro ao excluir dataset.");
@@ -190,7 +195,7 @@ export default function DatasetDetailPage() {
           </S.ListHeader>
 
           {filesError ? (
-            <S.Message>{filesError}</S.Message>
+            <S.Message>Não foi possível carregar as amostras.</S.Message>
           ) : samples.length === 0 ? (
             <S.Message>
               {isFetching ? "Carregando amostras..." : "Nenhuma amostra encontrada."}
