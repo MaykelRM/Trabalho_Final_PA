@@ -69,23 +69,17 @@ export default function HomePage() {
       <S.KpiGrid>
         <S.KpiCard>
           <S.KpiLabel>Total de amostras</S.KpiLabel>
-          <S.KpiValue>
-            {data.total_samples === 0 ? "0" : String(data.total_samples).padStart(2, "0")}
-          </S.KpiValue>
+          <S.KpiValue>{String(data.total_samples)}</S.KpiValue>
         </S.KpiCard>
 
         <S.KpiCard>
           <S.KpiLabel>Datasets cadastrados</S.KpiLabel>
-          <S.KpiValue>
-            {data.total_datasets === 0 ? "0" : String(data.total_datasets).padStart(2, "0")}
-          </S.KpiValue>
+          <S.KpiValue>{String(data.total_datasets)}</S.KpiValue>
         </S.KpiCard>
 
         <S.KpiCard>
           <S.KpiLabel>Classes de ações</S.KpiLabel>
-          <S.KpiValue>
-            {data.total_classes === 0 ? "0" : String(data.total_classes).padStart(2, "0")}
-          </S.KpiValue>
+          <S.KpiValue>{String(data.total_classes)}</S.KpiValue>
         </S.KpiCard>
       </S.KpiGrid>
 
