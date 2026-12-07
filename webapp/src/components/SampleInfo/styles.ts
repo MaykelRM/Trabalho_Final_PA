@@ -79,6 +79,7 @@ export const ActionButton = styled(Button)`
     align-items: center;
     gap: 8px;
     color: #ffffff;
+    border-color: var(--borda);
     background-color: var(--azul-marinho);
   }
 `;

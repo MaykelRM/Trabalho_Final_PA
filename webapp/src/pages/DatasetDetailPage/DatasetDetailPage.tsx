@@ -111,9 +111,6 @@ export default function DatasetDetailPage() {
           <Button variant="secondary" onClick={() => navigate(`/datasets/${dataset.id}/editar`)}>
             Editar dataset
           </Button>
-          <Button onClick={() => navigate(`/datasets/${dataset.id}/amostras/novas`)}>
-            Adicionar amostras
-          </Button>
         </S.Actions>
       </S.Header>
 

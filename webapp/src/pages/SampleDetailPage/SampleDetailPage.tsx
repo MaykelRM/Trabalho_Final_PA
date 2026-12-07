@@ -10,7 +10,7 @@ import { buildMediaUrl } from "../../services/sampleService";
 import { ImageViewer } from "../../components/ImageViewer";
 import { SampleInfo } from "../../components/SampleInfo";
 import { VideoPlayer } from "../../components/VideoPlayer";
-import backPageIcon from "../../assets/backpageIcon.svg";
+import leftArrowIcon from "../../assets/leftArrowIcon.svg";
 import * as S from "./styles";
 
 export default function SampleDetailPage() {
@@ -75,7 +75,7 @@ export default function SampleDetailPage() {
       <S.Header>
         <S.TitleGroup>
           <S.BackButton type="button" aria-label="Voltar" onClick={() => navigate(datasetPath)}>
-            <img src={backPageIcon} alt="Voltar" />
+            <img src={leftArrowIcon} alt="Voltar" />
           </S.BackButton>
           <div>
             <h1>{sample.file_name}</h1>

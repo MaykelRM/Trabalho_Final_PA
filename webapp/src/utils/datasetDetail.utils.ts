@@ -44,7 +44,7 @@ export function getStats(dataset: DatasetDetail) {
     { label: "amostras", value: formatNumber(dataset.total_samples) },
     { label: "imagens", value: formatNumber(dataset.total_images) },
     { label: "vídeos", value: formatNumber(dataset.total_videos) },
-    { label: "classes", value: String(dataset.classes.length).padStart(2, "0") },
+    { label: "classes", value: String(dataset.classes.length) },
     { label: "amostras reutilizadas", value: formatNumber(dataset.reused_samples) },
   ];
 }
